@@ -6,6 +6,10 @@ if (!process.env.API_KEY) {
 }
 
 const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+const GEMINI_MODELS = {
+  deep: 'gemini-2.5-pro',
+  standard: 'gemini-2.5-flash',
+} as const;
 
 const handleError = (error: unknown, context: string): never => {
   console.error(`Gemini Service Error (${context}):`, error);
@@ -25,8 +29,7 @@ export const getAiResponse = async (
   try {
     const HISTORY_LIMIT = 20;
 
-    // Upgraded to Gemini 3 series as requested
-    const modelName = thinkingMode === 'deep' ? 'gemini-3-pro-preview' : 'gemini-3-flash-preview';
+    const modelName = GEMINI_MODELS[thinkingMode];
 
     // Truncate only for API transport to keep token usage stable and costs predictable.
     const chatHistoryForApi = history
@@ -75,7 +78,7 @@ export const getAiResponse = async (
 export const getGroundedResponse = async (prompt: string, useMaps: boolean): Promise<GenerateContentResponse> => {
   try {
     const isMaps = useMaps;
-    const modelName = isMaps ? 'gemini-2.5-flash' : 'gemini-3-flash-preview';
+    const modelName = isMaps ? GEMINI_MODELS.standard : GEMINI_MODELS.standard;
     
     const tools = useMaps ? [{ googleMaps: {} }] : [{ googleSearch: {} }];
 
@@ -212,7 +215,7 @@ export const generateSpeech = async (text: string): Promise<string | undefined> 
 export const transcribeAudio = async (audioBase64: string, mimeType: string): Promise<string> => {
   try {
     const result = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+      model: GEMINI_MODELS.standard,
       contents: {
         parts: [
           { inlineData: { data: audioBase64, mimeType } },
@@ -238,7 +241,7 @@ export const extractTasksFromChat = async (history: Message[]): Promise<Partial<
         const chatText = history.map(m => `${m.role.toUpperCase()}: ${m.content}`).join('\n');
         
         const response = await ai.models.generateContent({
-            model: 'gemini-3-flash-preview',
+            model: GEMINI_MODELS.standard,
             contents: `Analysiere den folgenden Chat-Verlauf und extrahiere alle Aufgaben, Verpflichtungen oder Aktionspunkte.
             
             CHAT VERLAUF:

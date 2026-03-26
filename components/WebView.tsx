@@ -4,7 +4,7 @@ import { ChatInput } from './ChatInput';
 import { useCogniCore } from '../context/CogniCoreContext';
 
 export const WebView: React.FC = () => {
-  const { messages, isLoading, sendGroundedMessage } = useCogniCore();
+  const { messages, isLoading, sendGroundedMessage, generateSpeech } = useCogniCore();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export const WebView: React.FC = () => {
           <p><strong>Websuche-Modus:</strong> Erhalte aktuelle Informationen aus dem Web. Deine Fragen werden mit fundierten Antworten beantwortet, einschließlich Zitaten aus der Google-Suche.</p>
         </div>
         {messages.map((msg) => (
-          <MessageBubble key={msg.id} message={msg} />
+          <MessageBubble key={msg.id} message={msg} onGenerateSpeech={generateSpeech} />
         ))}
         <div ref={messagesEndRef} />
       </div>

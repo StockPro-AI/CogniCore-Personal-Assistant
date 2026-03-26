@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Attachment, GroundingChunk, Message, ProjectHistoryItem, Space, Task, ThinkingMode } from '../types';
-import { extractTasksFromChat, generateSpeech, getAiResponse, getGroundedResponse } from '../services/geminiService';
+import { extractTasksFromChat, generateSpeech as generateSpeechForText, getAiResponse, getGroundedResponse } from '../services/geminiService';
 
 interface PersistedState {
   messages: Message[];
@@ -18,11 +18,14 @@ interface CogniCoreContextValue {
   history: ProjectHistoryItem[];
   isLoading: boolean;
   isExtractingTasks: boolean;
+  uiError: string | null;
   setActiveSpace: (space: Space) => void;
   setThinkingMode: (mode: ThinkingMode) => void;
   setIsLoading: (loading: boolean) => void;
+  clearUiError: () => void;
   sendMessage: (prompt: string, attachments?: Attachment[]) => Promise<void>;
   sendGroundedMessage: (prompt: string, useMaps: boolean) => Promise<void>;
+  generateSpeech: (messageId: string) => Promise<void>;
   addAssistantMessage: (content: string, image?: string, video?: string) => Promise<void>;
   addTask: (task: Partial<Task>) => void;
   updateTask: (id: string, updates: Partial<Task>) => void;
@@ -91,6 +94,7 @@ export const CogniCoreProvider: React.FC<React.PropsWithChildren> = ({ children 
   const [history] = useState<ProjectHistoryItem[]>(initialState.history);
   const [isLoading, setIsLoading] = useState(false);
   const [isExtractingTasks, setIsExtractingTasks] = useState(false);
+  const [uiError, setUiError] = useState<string | null>(null);
 
   const persistTimerRef = useRef<number | null>(null);
 
@@ -122,24 +126,16 @@ export const CogniCoreProvider: React.FC<React.PropsWithChildren> = ({ children 
       ...baseMessage,
       id: assistantId,
       role: 'assistant',
-      isGeneratingSpeech: true,
     };
 
     setMessages((prev) => [...prev, assistantMessage]);
-
-    const audioContent = await generateSpeech(assistantMessage.content);
-    setMessages((prev) => prev.map((msg) => {
-      if (msg.id !== assistantId) return msg;
-      return {
-        ...msg,
-        isGeneratingSpeech: false,
-        audioContent: audioContent ?? msg.audioContent,
-      };
-    }));
   }, []);
+
+  const clearUiError = useCallback(() => setUiError(null), []);
 
   const sendMessage = useCallback(async (prompt: string, attachments?: Attachment[]) => {
     setIsLoading(true);
+    setUiError(null);
     const userMessage: Message = { id: Date.now().toString(), role: 'user', content: prompt, attachments };
     setMessages((prev) => [...prev, userMessage]);
 
@@ -151,12 +147,7 @@ export const CogniCoreProvider: React.FC<React.PropsWithChildren> = ({ children 
       await processAndAppendAssistantMessage({ content: response.text });
     } catch (error) {
       const errorText = error instanceof Error ? error.message : 'Unbekannt';
-      setMessages((prev) => [...prev, {
-        id: Date.now().toString(),
-        role: 'system',
-        content: `Fehler: ${errorText}`,
-        isError: true,
-      }]);
+      setUiError(`Fehler: ${errorText}`);
     } finally {
       setIsLoading(false);
     }
@@ -164,6 +155,7 @@ export const CogniCoreProvider: React.FC<React.PropsWithChildren> = ({ children 
 
   const sendGroundedMessage = useCallback(async (prompt: string, useMaps: boolean) => {
     setIsLoading(true);
+    setUiError(null);
     const userMessage: Message = { id: Date.now().toString(), role: 'user', content: prompt };
     setMessages((prev) => [...prev, userMessage]);
 
@@ -173,16 +165,42 @@ export const CogniCoreProvider: React.FC<React.PropsWithChildren> = ({ children 
       await processAndAppendAssistantMessage({ content: response.text || 'Keine Antwort erhalten.', sources });
     } catch (error) {
       const errorText = error instanceof Error ? error.message : 'Unbekannt';
-      setMessages((prev) => [...prev, {
-        id: Date.now().toString(),
-        role: 'system',
-        content: `Fehler bei der Recherche: ${errorText}`,
-        isError: true,
-      }]);
+      setUiError(`Fehler bei der Recherche: ${errorText}`);
     } finally {
       setIsLoading(false);
     }
   }, [processAndAppendAssistantMessage]);
+
+  const handleGenerateSpeech = useCallback(async (messageId: string) => {
+    const messageToSpeak = messages.find((msg) => msg.id === messageId);
+    if (!messageToSpeak || messageToSpeak.audioContent) {
+      return;
+    }
+
+    setUiError(null);
+    setMessages((prev) => prev.map((msg) => (
+      msg.id === messageId ? { ...msg, isGeneratingSpeech: true } : msg
+    )));
+
+    try {
+      const audioContent = await generateSpeechForText(messageToSpeak.content);
+      if (!audioContent) {
+        throw new Error('Stimme konnte nicht generiert werden.');
+      }
+
+      setMessages((prev) => prev.map((msg) => (
+        msg.id === messageId
+          ? { ...msg, isGeneratingSpeech: false, audioContent }
+          : msg
+      )));
+    } catch (error) {
+      const errorText = error instanceof Error ? error.message : 'Unbekannt';
+      setMessages((prev) => prev.map((msg) => (
+        msg.id === messageId ? { ...msg, isGeneratingSpeech: false } : msg
+      )));
+      setUiError(`Fehler bei der Sprachgenerierung: ${errorText}`);
+    }
+  }, [messages]);
 
   const addAssistantMessage = useCallback(async (content: string, image?: string, video?: string) => {
     await processAndAppendAssistantMessage({ content, image, video });
@@ -211,6 +229,7 @@ export const CogniCoreProvider: React.FC<React.PropsWithChildren> = ({ children 
     if (messages.length === 0) return;
 
     setIsExtractingTasks(true);
+    setUiError(null);
     try {
       const extracted = await extractTasksFromChat(messages);
       const normalizedTasks: Task[] = extracted
@@ -229,12 +248,7 @@ export const CogniCoreProvider: React.FC<React.PropsWithChildren> = ({ children 
       }
     } catch (error) {
       const errorText = error instanceof Error ? error.message : 'Unbekannt';
-      setMessages((prev) => [...prev, {
-        id: Date.now().toString(),
-        role: 'system',
-        content: `Fehler bei der Aufgabenextraktion: ${errorText}`,
-        isError: true,
-      }]);
+      setUiError(`Fehler bei der Aufgabenextraktion: ${errorText}`);
     } finally {
       setIsExtractingTasks(false);
     }
@@ -248,11 +262,14 @@ export const CogniCoreProvider: React.FC<React.PropsWithChildren> = ({ children 
     history,
     isLoading,
     isExtractingTasks,
+    uiError,
     setActiveSpace,
     setThinkingMode,
     setIsLoading,
+    clearUiError,
     sendMessage,
     sendGroundedMessage,
+    generateSpeech: handleGenerateSpeech,
     addAssistantMessage,
     addTask,
     updateTask,
@@ -268,10 +285,13 @@ export const CogniCoreProvider: React.FC<React.PropsWithChildren> = ({ children 
     isExtractingTasks,
     isLoading,
     messages,
+    clearUiError,
+    handleGenerateSpeech,
     sendGroundedMessage,
     sendMessage,
     tasks,
     thinkingMode,
+    uiError,
     updateTask,
   ]);
 
