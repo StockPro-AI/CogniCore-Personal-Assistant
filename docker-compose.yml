@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  cognicore:
+    build: .
+    container_name: cognicore_app
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    restart: unless-stopped
+    volumes:
+      - .:/app
+      - /app/node_modules

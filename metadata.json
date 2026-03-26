@@ -1,0 +1,7 @@
+{
+  "name": "CogniCore Personal Assistant v0.4",
+  "description": "An all-in-one personal assistant that captures thoughts, structures knowledge, plans work, and creates/understands media with grounded answers and maps.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
