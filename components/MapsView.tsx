@@ -4,7 +4,7 @@ import { ChatInput } from './ChatInput';
 import { useCogniCore } from '../context/CogniCoreContext';
 
 export const MapsView: React.FC = () => {
-  const { messages, isLoading, sendGroundedMessage } = useCogniCore();
+  const { messages, isLoading, sendGroundedMessage, generateSpeech } = useCogniCore();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -22,7 +22,7 @@ export const MapsView: React.FC = () => {
           <p><strong>Karten & Orte Modus:</strong> Frage nach Informationen zu Orten, erhalte Wegbeschreibungen und plane Routen. Deine Antworten basieren auf Google Maps Daten.</p>
         </div>
         {messages.map((msg) => (
-          <MessageBubble key={msg.id} message={msg} />
+          <MessageBubble key={msg.id} message={msg} onGenerateSpeech={generateSpeech} />
         ))}
         <div ref={messagesEndRef} />
       </div>
