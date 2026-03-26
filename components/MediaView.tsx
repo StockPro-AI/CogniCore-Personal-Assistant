@@ -1,14 +1,7 @@
 import React, { useState, ChangeEvent, useEffect } from 'react';
 import { generateImage, editImage, generateVideo } from '../services/geminiService';
 import { ChatInput } from './ChatInput';
-import { Message } from '../types';
-
-interface MediaViewProps {
-  setIsLoading: (loading: boolean) => void;
-  isLoading: boolean;
-  addAssistantMessage: (content: string, image?: string, video?: string) => void;
-  messages: Message[];
-}
+import { useCogniCore } from '../context/CogniCoreContext';
 
 type Mode = 'generate-image' | 'edit-image' | 'generate-video';
 
@@ -18,7 +11,8 @@ const STORAGE_KEYS = {
   IMAGE_NAME: 'cognicore_media_image_name',
 };
 
-export const MediaView: React.FC<MediaViewProps> = ({ setIsLoading, isLoading, addAssistantMessage, messages }) => {
+export const MediaView: React.FC = () => {
+  const { setIsLoading, isLoading, addAssistantMessage, messages } = useCogniCore();
   const [mode, setMode] = useState<Mode>('generate-image');
   const [aspectRatio, setAspectRatio] = useState('1:1');
   const [videoAspectRatio, setVideoAspectRatio] = useState<'16:9' | '9:16'>('16:9');

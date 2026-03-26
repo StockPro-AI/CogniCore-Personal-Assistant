@@ -42,7 +42,7 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
   const sourceRef = useRef<AudioBufferSourceNode | null>(null);
 
   const isUser = message.role === 'user';
-  const isSystem = message.role === 'system';
+  const isSystem = message.role === 'system' || message.isError === true;
 
   const wrapperClasses = `flex w-full ${isUser ? 'justify-end' : 'justify-start'} mb-6 group animate-slide-up`;
   
@@ -153,6 +153,13 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
             )}
 
             <div className="whitespace-pre-wrap text-[15px]">{message.content}</div>
+
+            {message.isGeneratingSpeech && !isSystem && (
+              <div className="mt-3 inline-flex items-center gap-2 text-[11px] text-yellow-300/90 bg-yellow-500/10 border border-yellow-500/30 rounded-full px-3 py-1">
+                <LoadingSpinner className="w-3.5 h-3.5" />
+                Stimme wird generiert...
+              </div>
+            )}
 
             {message.image && (
                 <div className="mt-4 rounded-3xl overflow-hidden border border-white/10 shadow-2xl">

@@ -1,27 +1,19 @@
 import React, { useEffect, useRef } from 'react';
-import { Message } from '../types';
 import { MessageBubble } from './MessageBubble';
 import { ChatInput } from './ChatInput';
+import { useCogniCore } from '../context/CogniCoreContext';
 
-interface MapsViewProps {
-  messages: Message[];
-  isLoading: boolean;
-  onSearch: (prompt: string, useMaps: boolean) => void;
-}
-
-export const MapsView: React.FC<MapsViewProps> = ({ messages, isLoading, onSearch }) => {
+export const MapsView: React.FC = () => {
+  const { messages, isLoading, sendGroundedMessage } = useCogniCore();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
-  
-  const handleSearch = (prompt: string) => {
-    onSearch(prompt, true);
-  };
 
-  // Note: For a real app, you would get user's location via navigator.geolocation
-  // and pass it in the toolConfig of the Gemini request. This is a simplified example.
+  const handleSearch = (prompt: string) => {
+    sendGroundedMessage(prompt, true);
+  };
 
   return (
     <div className="flex flex-col h-full">

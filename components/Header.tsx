@@ -1,22 +1,21 @@
-
 import React from 'react';
-import { Space, ThinkingMode } from '../types';
+import { Space } from '../types';
 import { MenuIcon } from './icons';
+import { useCogniCore } from '../context/CogniCoreContext';
 
 interface HeaderProps {
-  activeSpace: Space;
-  thinkingMode: ThinkingMode;
-  onThinkingModeChange: (mode: ThinkingMode) => void;
   onToggleSidebar: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ activeSpace, thinkingMode, onThinkingModeChange, onToggleSidebar }) => {
+export const Header: React.FC<HeaderProps> = ({ onToggleSidebar }) => {
+  const { activeSpace, thinkingMode, setThinkingMode } = useCogniCore();
+
   const steps = [
     { id: 1, label: 'Upload', active: activeSpace === Space.Dashboard },
     { id: 2, label: 'Setup', active: activeSpace === Space.Notes },
     { id: 3, label: 'KI Analyse', active: activeSpace === Space.Web },
     { id: 4, label: 'Editor', active: activeSpace === Space.Media },
-    { id: 5, label: 'Finale', active: activeSpace === Space.Tasks }
+    { id: 5, label: 'Finale', active: activeSpace === Space.Tasks },
   ];
 
   return (
@@ -47,13 +46,13 @@ export const Header: React.FC<HeaderProps> = ({ activeSpace, thinkingMode, onThi
       <div className="flex items-center gap-4">
         <div className="bg-white/5 p-1 rounded-full flex border border-white/5">
           <button
-            onClick={() => onThinkingModeChange('standard')}
+            onClick={() => setThinkingMode('standard')}
             className={`px-4 py-1.5 text-[10px] font-black rounded-full transition-all ${thinkingMode === 'standard' ? 'bg-white/10 text-white' : 'text-gray-500'}`}
           >
             STANDARD
           </button>
           <button
-            onClick={() => onThinkingModeChange('deep')}
+            onClick={() => setThinkingMode('deep')}
             className={`px-4 py-1.5 text-[10px] font-black rounded-full transition-all ${thinkingMode === 'deep' ? 'bg-yellow-500 text-black shadow-lg shadow-yellow-500/20' : 'text-gray-500'}`}
           >
             DEEP
