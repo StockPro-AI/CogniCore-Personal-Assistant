@@ -1,16 +1,10 @@
-
 import React, { useEffect, useRef } from 'react';
-import { Attachment, Message } from '../types';
 import { MessageBubble } from './MessageBubble';
 import { ChatInput } from './ChatInput';
+import { useCogniCore } from '../context/CogniCoreContext';
 
-interface ChatViewProps {
-  messages: Message[];
-  isLoading: boolean;
-  onSendMessage: (prompt: string, attachments?: Attachment[]) => void;
-}
-
-export const ChatView: React.FC<ChatViewProps> = ({ messages, isLoading, onSendMessage }) => {
+export const ChatView: React.FC = () => {
+  const { messages, isLoading, sendMessage } = useCogniCore();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -26,7 +20,7 @@ export const ChatView: React.FC<ChatViewProps> = ({ messages, isLoading, onSendM
         <div ref={messagesEndRef} />
       </div>
       <div className="mt-6">
-        <ChatInput onSendMessage={onSendMessage} isLoading={isLoading} allowAttachments={true} />
+        <ChatInput onSendMessage={sendMessage} isLoading={isLoading} allowAttachments={true} />
       </div>
     </div>
   );

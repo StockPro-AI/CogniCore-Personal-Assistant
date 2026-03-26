@@ -1,15 +1,7 @@
 import React from 'react';
-import { Task, TaskPriority, TaskStatus } from '../types';
+import { TaskPriority, TaskStatus } from '../types';
 import { LoadingSpinner, TaskIcon } from './icons';
-
-interface TasksViewProps {
-  tasks: Task[];
-  onAddTask: (task: Partial<Task>) => void;
-  onUpdateTask: (id: string, updates: Partial<Task>) => void;
-  onDeleteTask: (id: string) => void;
-  onExtractFromChat: () => void;
-  isExtracting: boolean;
-}
+import { useCogniCore } from '../context/CogniCoreContext';
 
 const PriorityBadge: React.FC<{ priority: TaskPriority }> = ({ priority }) => {
   const colors = {
@@ -24,23 +16,25 @@ const PriorityBadge: React.FC<{ priority: TaskPriority }> = ({ priority }) => {
   );
 };
 
-export const TasksView: React.FC<TasksViewProps> = ({ 
-  tasks, 
-  onAddTask, 
-  onUpdateTask, 
-  onDeleteTask, 
-  onExtractFromChat,
-  isExtracting
-}) => {
+export const TasksView: React.FC = () => {
+  const {
+    tasks,
+    addTask,
+    updateTask,
+    deleteTask,
+    extractTasksFromMessages,
+    isExtractingTasks,
+  } = useCogniCore();
+
   const [newTaskTitle, setNewTaskTitle] = React.useState('');
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTaskTitle.trim()) return;
-    onAddTask({
+    addTask({
       title: newTaskTitle,
       priority: 'Medium',
-      status: 'Todo'
+      status: 'Todo',
     });
     setNewTaskTitle('');
   };
@@ -51,30 +45,30 @@ export const TasksView: React.FC<TasksViewProps> = ({
     <div className="flex flex-col h-full space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 bg-gray-900/50 rounded-xl border border-gray-700">
         <form onSubmit={handleCreate} className="flex-1 flex gap-2">
-            <input 
-                type="text" 
+            <input
+                type="text"
                 value={newTaskTitle}
                 onChange={(e) => setNewTaskTitle(e.target.value)}
-                placeholder="Neue Aufgabe hinzufügen..." 
+                placeholder="Neue Aufgabe hinzufügen..."
                 className="flex-1 bg-gray-800 border border-gray-600 rounded-lg px-4 py-2 text-gray-200 focus:outline-none focus:border-blue-500"
             />
-            <button 
-                type="submit" 
+            <button
+                type="submit"
                 className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg font-medium transition-colors"
             >
                 Add
             </button>
         </form>
-        <button 
-            onClick={onExtractFromChat}
-            disabled={isExtracting}
+        <button
+            onClick={extractTasksFromMessages}
+            disabled={isExtractingTasks}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-all ${
-                isExtracting 
-                ? 'bg-gray-700 text-gray-400 cursor-wait' 
+                isExtractingTasks
+                ? 'bg-gray-700 text-gray-400 cursor-wait'
                 : 'bg-purple-700 hover:bg-purple-600 text-white shadow-lg shadow-purple-900/20'
             }`}
         >
-            {isExtracting ? <LoadingSpinner className="w-5 h-5" /> : <TaskIcon className="w-5 h-5" />}
+            {isExtractingTasks ? <LoadingSpinner className="w-5 h-5" /> : <TaskIcon className="w-5 h-5" />}
             <span>Aus Chat extrahieren</span>
         </button>
       </div>
@@ -94,8 +88,8 @@ export const TasksView: React.FC<TasksViewProps> = ({
                             <div key={task.id} className="bg-gray-800 border border-gray-700 p-3 rounded-lg shadow-sm hover:border-gray-500 transition-colors group">
                                 <div className="flex justify-between items-start mb-2">
                                     <h4 className="font-medium text-gray-200">{task.title}</h4>
-                                    <button 
-                                        onClick={() => onDeleteTask(task.id)}
+                                    <button
+                                        onClick={() => deleteTask(task.id)}
                                         className="text-gray-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
                                     >
                                         &times;
@@ -106,9 +100,9 @@ export const TasksView: React.FC<TasksViewProps> = ({
                                 )}
                                 <div className="flex items-center justify-between mt-2">
                                     <PriorityBadge priority={task.priority} />
-                                    <select 
+                                    <select
                                         value={task.status}
-                                        onChange={(e) => onUpdateTask(task.id, { status: e.target.value as TaskStatus })}
+                                        onChange={(e) => updateTask(task.id, { status: e.target.value as TaskStatus })}
                                         className="bg-gray-900 border border-gray-700 text-xs rounded px-1 py-0.5 text-gray-400 focus:outline-none"
                                     >
                                         {columns.map(s => <option key={s} value={s}>{s}</option>)}

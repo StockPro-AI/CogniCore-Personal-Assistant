@@ -26,6 +26,8 @@ export interface Message {
   video?: string; // For generated videos
   audioContent?: string; // Base64 encoded audio response
   attachments?: Attachment[]; // User uploaded media for analysis
+  isError?: boolean;
+  isGeneratingSpeech?: boolean;
 }
 
 export type ThinkingMode = 'standard' | 'deep';

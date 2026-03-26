@@ -1,16 +1,16 @@
 import React from 'react';
-import { Space, ProjectHistoryItem } from '../types';
+import { Space } from '../types';
 import { LogoIcon, XIcon, NoteIcon, MediaIcon, WebIcon } from './icons';
+import { useCogniCore } from '../context/CogniCoreContext';
 
 interface SidebarProps {
-  activeSpace: Space;
-  setActiveSpace: (space: Space) => void;
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
-  history: ProjectHistoryItem[];
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ activeSpace, setActiveSpace, isOpen, setIsOpen, history }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ isOpen, setIsOpen }) => {
+  const { activeSpace, setActiveSpace, history } = useCogniCore();
+
   const getIcon = (type: string) => {
     switch(type) {
       case 'Media': return <MediaIcon className="h-4 w-4" />;
@@ -26,8 +26,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeSpace, setActiveSpace, i
       }`}
     >
       <div className="flex items-center justify-between mb-12">
-        <div 
-          className="flex items-center gap-3 cursor-pointer group" 
+        <div
+          className="flex items-center gap-3 cursor-pointer group"
           onClick={() => setActiveSpace(Space.Dashboard)}
         >
           <div className="p-2.5 bg-yellow-500/10 rounded-xl border border-yellow-500/20 group-hover:border-yellow-500/50 transition-all duration-300">
@@ -44,7 +44,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeSpace, setActiveSpace, i
       </div>
 
       <div className="flex-1 overflow-y-auto space-y-10 no-scrollbar pr-2">
-        {/* Project History Section */}
         <div>
           <div className="flex items-center justify-between mb-4 px-2">
             <h2 className="text-[9px] uppercase tracking-[0.25em] font-black text-gray-500">Projekt-Verlauf</h2>
@@ -73,7 +72,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeSpace, setActiveSpace, i
           </div>
         </div>
 
-        {/* Categories Section */}
         <div>
           <div className="flex items-center justify-between mb-4 px-2">
             <h2 className="text-[9px] uppercase tracking-[0.25em] font-black text-gray-500">Workspaces</h2>
@@ -83,14 +81,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeSpace, setActiveSpace, i
             {[
               { id: Space.Notes, icon: <NoteIcon className="w-4 h-4"/>, label: 'Notizen & Chat' },
               { id: Space.Media, icon: <MediaIcon className="w-4 h-4"/>, label: 'Media Studio' },
-              { id: Space.Web, icon: <WebIcon className="w-4 h-4"/>, label: 'Deep Search' }
+              { id: Space.Web, icon: <WebIcon className="w-4 h-4"/>, label: 'Deep Search' },
             ].map(s => (
               <button
                 key={s.id}
                 onClick={() => setActiveSpace(s.id)}
                 className={`flex items-center gap-3 px-4 py-3 text-xs font-bold rounded-xl border transition-all ${
-                  activeSpace === s.id 
-                  ? 'bg-yellow-500/10 border-yellow-500/40 text-yellow-500 shadow-[0_0_20px_rgba(234,179,8,0.1)]' 
+                  activeSpace === s.id
+                  ? 'bg-yellow-500/10 border-yellow-500/40 text-yellow-500 shadow-[0_0_20px_rgba(234,179,8,0.1)]'
                   : 'bg-white/[0.03] border-transparent text-gray-400 hover:bg-white/10 hover:text-white'
                 }`}
               >
@@ -102,13 +100,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeSpace, setActiveSpace, i
         </div>
       </div>
 
-      {/* Bottom Settings Button */}
       <div className="pt-6 border-t border-white/5 mt-auto">
         <button
           onClick={() => setActiveSpace(Space.Settings)}
           className={`group flex items-center justify-center gap-3 w-full px-4 py-4 text-[10px] font-black uppercase tracking-widest rounded-2xl transition-all duration-500 ${
-            activeSpace === Space.Settings 
-            ? 'bg-yellow-500 text-black shadow-[0_10px_30px_rgba(234,179,8,0.4)]' 
+            activeSpace === Space.Settings
+            ? 'bg-yellow-500 text-black shadow-[0_10px_30px_rgba(234,179,8,0.4)]'
             : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white border border-white/5 hover:border-yellow-500/20'
           }`}
         >

@@ -1,15 +1,10 @@
 import React, { useEffect, useRef } from 'react';
-import { Message } from '../types';
 import { MessageBubble } from './MessageBubble';
 import { ChatInput } from './ChatInput';
+import { useCogniCore } from '../context/CogniCoreContext';
 
-interface WebViewProps {
-  messages: Message[];
-  isLoading: boolean;
-  onSearch: (prompt: string, useMaps: boolean) => void;
-}
-
-export const WebView: React.FC<WebViewProps> = ({ messages, isLoading, onSearch }) => {
+export const WebView: React.FC = () => {
+  const { messages, isLoading, sendGroundedMessage } = useCogniCore();
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -17,9 +12,9 @@ export const WebView: React.FC<WebViewProps> = ({ messages, isLoading, onSearch 
   }, [messages]);
 
   const handleSearch = (prompt: string) => {
-    onSearch(prompt, false);
+    sendGroundedMessage(prompt, false);
   };
-  
+
   return (
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-y-auto pr-4 -mr-4 space-y-6">
