@@ -293,6 +293,9 @@ export const CogniCoreProvider: React.FC<React.PropsWithChildren> = ({ children 
     thinkingMode,
     uiError,
     updateTask,
+    setActiveSpace,
+    setThinkingMode,
+    setIsLoading,
   ]);
 
   return <CogniCoreContext.Provider value={value}>{children}</CogniCoreContext.Provider>;
