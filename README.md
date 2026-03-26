@@ -54,3 +54,17 @@ If you prefer not to use Docker, you can start the project manually:
 
 ---
 *This project was bootstrapped based on a detailed functional specification for a comprehensive personal assistant.*
+
+## Filename Validation (Windows-safe paths)
+
+To prevent Windows-incompatible paths from entering `main`, the repository includes a filename validator:
+
+- Run manually: `npm run validate:filenames`
+- CI: runs early in `.github/workflows/ci.yml` before dependency installation and build steps.
+
+### Optional local pre-commit hook
+
+To stop invalid paths before pushing:
+
+1. Run `npm run setup:precommit`
+2. Commit as usual (the hook executes `npm run validate:filenames`)
