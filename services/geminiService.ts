@@ -7,6 +7,16 @@ if (!process.env.API_KEY) {
 
 const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
+const GEMINI_MODELS = {
+  CHAT_DEEP: 'gemini-2.5-pro',
+  CHAT_STANDARD: 'gemini-2.5-flash',
+  GROUNDED_MAPS: 'gemini-2.5-flash',
+  GROUNDED_SEARCH: 'gemini-2.5-flash',
+  TRANSCRIBE: 'gemini-2.5-flash',
+  TASK_EXTRACTION: 'gemini-2.5-flash',
+  TTS: 'gemini-2.5-flash',
+} as const;
+
 const handleError = (error: unknown, context: string): never => {
   console.error(`Gemini Service Error (${context}):`, error);
   if (error instanceof ApiServiceError) {
@@ -25,8 +35,7 @@ export const getAiResponse = async (
   try {
     const HISTORY_LIMIT = 20;
 
-    // Upgraded to Gemini 3 series as requested
-    const modelName = thinkingMode === 'deep' ? 'gemini-3-pro-preview' : 'gemini-3-flash-preview';
+    const modelName = thinkingMode === 'deep' ? GEMINI_MODELS.CHAT_DEEP : GEMINI_MODELS.CHAT_STANDARD;
 
     // Truncate only for API transport to keep token usage stable and costs predictable.
     const chatHistoryForApi = history
@@ -75,7 +84,7 @@ export const getAiResponse = async (
 export const getGroundedResponse = async (prompt: string, useMaps: boolean): Promise<GenerateContentResponse> => {
   try {
     const isMaps = useMaps;
-    const modelName = isMaps ? 'gemini-2.5-flash' : 'gemini-3-flash-preview';
+    const modelName = isMaps ? GEMINI_MODELS.GROUNDED_MAPS : GEMINI_MODELS.GROUNDED_SEARCH;
     
     const tools = useMaps ? [{ googleMaps: {} }] : [{ googleSearch: {} }];
 
@@ -186,7 +195,7 @@ export const generateVideo = async ({ prompt, image, aspectRatio }: VideoGenerat
 export const generateSpeech = async (text: string): Promise<string | undefined> => {
   try {
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash-preview-tts",
+      model: GEMINI_MODELS.TTS,
       contents: [{ parts: [{ text }] }],
       config: {
         responseModalities: [Modality.AUDIO],
@@ -212,7 +221,7 @@ export const generateSpeech = async (text: string): Promise<string | undefined> 
 export const transcribeAudio = async (audioBase64: string, mimeType: string): Promise<string> => {
   try {
     const result = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+      model: GEMINI_MODELS.TRANSCRIBE,
       contents: {
         parts: [
           { inlineData: { data: audioBase64, mimeType } },
@@ -238,7 +247,7 @@ export const extractTasksFromChat = async (history: Message[]): Promise<Partial<
         const chatText = history.map(m => `${m.role.toUpperCase()}: ${m.content}`).join('\n');
         
         const response = await ai.models.generateContent({
-            model: 'gemini-3-flash-preview',
+            model: GEMINI_MODELS.TASK_EXTRACTION,
             contents: `Analysiere den folgenden Chat-Verlauf und extrahiere alle Aufgaben, Verpflichtungen oder Aktionspunkte.
             
             CHAT VERLAUF:
