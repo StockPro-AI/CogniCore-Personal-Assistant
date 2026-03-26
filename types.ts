@@ -25,6 +25,7 @@ export interface Message {
   image?: string; // For generated images
   video?: string; // For generated videos
   audioContent?: string; // Base64 encoded audio response
+  isGeneratingSpeech?: boolean;
   attachments?: Attachment[]; // User uploaded media for analysis
 }
 

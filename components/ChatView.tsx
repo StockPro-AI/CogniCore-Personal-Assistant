@@ -8,9 +8,10 @@ interface ChatViewProps {
   messages: Message[];
   isLoading: boolean;
   onSendMessage: (prompt: string, attachments?: Attachment[]) => void;
+  onGenerateSpeech: (messageId: string) => Promise<void>;
 }
 
-export const ChatView: React.FC<ChatViewProps> = ({ messages, isLoading, onSendMessage }) => {
+export const ChatView: React.FC<ChatViewProps> = ({ messages, isLoading, onSendMessage, onGenerateSpeech }) => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -21,7 +22,7 @@ export const ChatView: React.FC<ChatViewProps> = ({ messages, isLoading, onSendM
     <div className="flex flex-col h-full">
       <div className="flex-1 overflow-y-auto pr-4 -mr-4 space-y-6">
         {messages.map((msg) => (
-          <MessageBubble key={msg.id} message={msg} />
+          <MessageBubble key={msg.id} message={msg} onGenerateSpeech={onGenerateSpeech} />
         ))}
         <div ref={messagesEndRef} />
       </div>

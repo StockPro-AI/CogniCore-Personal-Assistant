@@ -58,14 +58,63 @@ const App: React.FC = () => {
       role: 'assistant',
     };
     setMessages(prev => [...prev, assistantMessage]);
+  }, []);
 
-    generateSpeech(assistantMessage.content).then(audioContent => {
-      if (audioContent) {
-        setMessages(prev => prev.map(msg => 
-          msg.id === assistantMessage.id ? { ...msg, audioContent } : msg
-        ));
+
+
+  const handleGenerateSpeech = useCallback(async (messageId: string) => {
+    let targetMessage: Message | undefined;
+
+    setMessages(prev => {
+      targetMessage = prev.find(msg => msg.id === messageId);
+      if (!targetMessage || targetMessage.isGeneratingSpeech) {
+        return prev;
       }
+
+      return prev.map(msg =>
+        msg.id === messageId ? { ...msg, isGeneratingSpeech: true } : msg
+      );
     });
+
+    if (!targetMessage) {
+      console.error(`[Speech] Message with id ${messageId} not found.`);
+      setMessages(prev => [...prev, {
+        id: Date.now().toString(),
+        role: 'system',
+        content: 'Fehler: Die Nachricht für die Audio-Generierung wurde nicht gefunden.'
+      }]);
+      return;
+    }
+
+    if (targetMessage.audioContent || targetMessage.role !== 'assistant') {
+      setMessages(prev => prev.map(msg =>
+        msg.id === messageId ? { ...msg, isGeneratingSpeech: false } : msg
+      ));
+      return;
+    }
+
+    try {
+      const audioContent = await generateSpeech(targetMessage.content);
+      if (!audioContent) {
+        throw new Error('Kein Audioinhalt vom TTS-Service erhalten.');
+      }
+
+      setMessages(prev => prev.map(msg =>
+        msg.id === messageId ? { ...msg, audioContent, isGeneratingSpeech: false } : msg
+      ));
+    } catch (error) {
+      console.error(`[Speech] Failed to generate audio for message ${messageId}:`, error);
+      setMessages(prev => [
+        ...prev.map(msg =>
+          msg.id === messageId ? { ...msg, isGeneratingSpeech: false } : msg
+        ),
+        {
+          id: Date.now().toString(),
+          role: 'system',
+          content: `Fehler bei der Audio-Generierung: ${error instanceof Error ? error.message : 'Unbekannt'}`
+        }
+      ]);
+    }
   }, []);
 
   const handleSendMessage = useCallback(async (prompt: string, attachments?: Attachment[]) => {
@@ -101,7 +150,7 @@ const App: React.FC = () => {
       case Space.Tasks:
         return <TasksView tasks={tasks} onAddTask={(t) => setTasks(p => [...p, { ...t, id: Date.now().toString(), createdAt: Date.now(), title: t.title!, priority: t.priority!, status: t.status! }])} onUpdateTask={(id, u) => setTasks(p => p.map(t => t.id === id ? { ...t, ...u } : t))} onDeleteTask={(id) => setTasks(p => p.filter(t => t.id !== id))} onExtractFromChat={() => {}} isExtracting={false} />;
       default:
-        return <ChatView messages={messages} isLoading={isLoading} onSendMessage={handleSendMessage} />;
+        return <ChatView messages={messages} isLoading={isLoading} onSendMessage={handleSendMessage} onGenerateSpeech={handleGenerateSpeech} />;
     }
   };
 
