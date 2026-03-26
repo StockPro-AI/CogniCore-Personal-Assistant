@@ -41,6 +41,7 @@ const App: React.FC = () => {
 
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(true);
+  const [uiError, setUiError] = useState<string | null>(null);
 
   // Persistence
   useEffect(() => {
@@ -70,6 +71,7 @@ const App: React.FC = () => {
 
   const handleSendMessage = useCallback(async (prompt: string, attachments?: Attachment[]) => {
     setIsLoading(true);
+    setUiError(null);
     const userMessage: Message = { id: Date.now().toString(), role: 'user', content: prompt, attachments };
     setMessages(prev => [...prev, userMessage]);
 
@@ -82,7 +84,7 @@ const App: React.FC = () => {
       }
     } catch (error) {
       console.error(error);
-      setMessages(prev => [...prev, { id: Date.now().toString(), role: 'system', content: `Fehler: ${error instanceof Error ? error.message : 'Unbekannt'}` }]);
+      setUiError(`Fehler: ${error instanceof Error ? error.message : 'Unbekannt'}`);
     } finally {
       setIsLoading(false);
     }
@@ -101,7 +103,7 @@ const App: React.FC = () => {
       case Space.Tasks:
         return <TasksView tasks={tasks} onAddTask={(t) => setTasks(p => [...p, { ...t, id: Date.now().toString(), createdAt: Date.now(), title: t.title!, priority: t.priority!, status: t.status! }])} onUpdateTask={(id, u) => setTasks(p => p.map(t => t.id === id ? { ...t, ...u } : t))} onDeleteTask={(id) => setTasks(p => p.filter(t => t.id !== id))} onExtractFromChat={() => {}} isExtracting={false} />;
       default:
-        return <ChatView messages={messages} isLoading={isLoading} onSendMessage={handleSendMessage} />;
+        return <ChatView messages={messages} isLoading={isLoading} onSendMessage={handleSendMessage} uiError={uiError} onDismissError={() => setUiError(null)} />;
     }
   };
 

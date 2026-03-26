@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { Message } from '../types';
-import { UserIcon, AssistantIcon, SystemIcon, WebIcon, MapIcon, SpeakerIcon, LoadingSpinner } from './icons';
+import { UserIcon, AssistantIcon, WebIcon, MapIcon, SpeakerIcon, LoadingSpinner } from './icons';
 
 interface MessageBubbleProps {
   message: Message;
@@ -42,7 +42,6 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
   const sourceRef = useRef<AudioBufferSourceNode | null>(null);
 
   const isUser = message.role === 'user';
-  const isSystem = message.role === 'system';
 
   const wrapperClasses = `flex w-full ${isUser ? 'justify-end' : 'justify-start'} mb-6 group animate-slide-up`;
   
@@ -50,13 +49,11 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
     relative max-w-[85%] md:max-w-[75%] px-6 py-4 shadow-2xl text-[0.95rem] leading-relaxed transition-all duration-300
     ${isUser 
       ? 'bg-gradient-to-br from-yellow-500 to-yellow-600 text-black font-semibold rounded-[2rem] rounded-tr-sm' 
-      : isSystem
-      ? 'bg-red-900/10 text-red-200 border border-red-800/30 rounded-2xl'
       : 'bg-white/[0.03] backdrop-blur-xl border border-white/5 text-gray-100 rounded-[2rem] rounded-tl-sm'
     }
   `;
   
-  const Icon = isUser ? UserIcon : isSystem ? SystemIcon : AssistantIcon;
+  const Icon = isUser ? UserIcon : AssistantIcon;
 
   useEffect(() => {
     return () => {
@@ -117,13 +114,13 @@ export const MessageBubble: React.FC<MessageBubbleProps> = ({ message }) => {
     <div className={wrapperClasses}>
       <div className={`flex items-start gap-4 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
         <div className={`flex-shrink-0 h-10 w-10 rounded-2xl flex items-center justify-center shadow-lg border border-white/5 ${
-            isUser ? 'bg-black' : isSystem ? 'bg-red-900/50' : 'bg-gradient-to-br from-yellow-500 to-yellow-600'
+            isUser ? 'bg-black' : 'bg-gradient-to-br from-yellow-500 to-yellow-600'
         }`}>
             <Icon className={`h-6 w-6 ${isUser ? 'text-yellow-500' : 'text-black'}`} />
         </div>
 
         <div className={bubbleClasses}>
-            {message.audioContent && !isSystem && (
+            {message.audioContent && (
                 <button
                     onClick={handleToggleAudio}
                     className={`absolute -top-3 ${isUser ? '-left-3' : '-right-3'} w-8 h-8 rounded-full text-black shadow-xl transition-all hover:scale-110 active:scale-95 disabled:opacity-50

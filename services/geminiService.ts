@@ -26,14 +26,16 @@ export const getAiResponse = async (
     // Upgraded to Gemini 3 series as requested
     const modelName = thinkingMode === 'deep' ? 'gemini-3-pro-preview' : 'gemini-3-flash-preview';
     
-    const chatHistory = history.map(msg => {
+    const chatHistory = history
+      .filter(msg => msg.role === 'user' || msg.role === 'assistant')
+      .map(msg => {
       const parts: Part[] = [{ text: msg.content }];
       if (msg.attachments) {
         msg.attachments.forEach(att => {
           parts.push({ inlineData: { data: att.data, mimeType: att.mimeType } });
         });
       }
-      return { role: msg.role, parts };
+      return { role: msg.role === 'assistant' ? 'model' : 'user', parts };
     });
 
     const currentMessageParts: Part[] = [{ text: prompt }];

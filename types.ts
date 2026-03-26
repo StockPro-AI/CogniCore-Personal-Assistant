@@ -19,7 +19,7 @@ export interface Attachment {
 
 export interface Message {
   id: string;
-  role: 'user' | 'assistant' | 'system';
+  role: 'user' | 'assistant';
   content: string;
   sources?: GroundingChunk[];
   image?: string; // For generated images
