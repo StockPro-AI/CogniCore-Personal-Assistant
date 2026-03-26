@@ -23,17 +23,23 @@ export const getAiResponse = async (
   history: Message[]
 ): Promise<GenerateContentResponse> => {
   try {
+    const HISTORY_LIMIT = 20;
+
     // Upgraded to Gemini 3 series as requested
     const modelName = thinkingMode === 'deep' ? 'gemini-3-pro-preview' : 'gemini-3-flash-preview';
-    
-    const chatHistory = history.map(msg => {
+
+    // Truncate only for API transport to keep token usage stable and costs predictable.
+    const chatHistoryForApi = history
+      .slice(-HISTORY_LIMIT)
+      .filter((msg): msg is Message & { role: 'user' | 'assistant' } => msg.role === 'user' || msg.role === 'assistant')
+      .map(msg => {
       const parts: Part[] = [{ text: msg.content }];
       if (msg.attachments) {
         msg.attachments.forEach(att => {
           parts.push({ inlineData: { data: att.data, mimeType: att.mimeType } });
         });
       }
-      return { role: msg.role, parts };
+      return { role: msg.role === 'assistant' ? 'model' : 'user', parts };
     });
 
     const currentMessageParts: Part[] = [{ text: prompt }];
@@ -45,7 +51,7 @@ export const getAiResponse = async (
 
     const result = await ai.models.generateContent({
       model: modelName,
-      contents: [...chatHistory, { role: 'user', parts: currentMessageParts }],
+      contents: [...chatHistoryForApi, { role: 'user', parts: currentMessageParts }],
       config: {
         systemInstruction: "Du bist ein intelligenter, hilfreicher persönlicher Assistent namens CogniCore. Du sprichst fließend Deutsch. Antworte dem Benutzer immer höflich und präzise auf Deutsch.",
         // Specific thinking config for deep mode
