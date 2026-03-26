@@ -18,6 +18,13 @@ CogniCore ist ein moderner, allumfassender persönlicher Assistent, der als echt
 - **Robustes & Responsives UI:** Eine saubere, moderne Benutzeroberfläche mit Tailwind CSS, die auf allen Bildschirmgrößen (Mobile bis Desktop) hervorragend funktioniert.
 - **Fehlerbehandlung:** Klare und benutzerfreundliche Fehlermeldungen, die den Nutzer leiten, wenn etwas schiefgeht.
 
+
+## Datenartefakte & Versionierung
+
+- `migrated_prompt_history/*.json` wird **nicht** für den Laufzeitbetrieb der App benötigt.
+- Diese Dateien sind Migrations-/Debug-Archive aus Entwicklungssitzungen.
+- Sie werden über `.gitignore` (`migrated_prompt_history/`) ignoriert, damit keine lokalen History-Artefakte versioniert werden.
+
 ## Tech Stack
 
 - **Frontend:** React 18, TypeScript, Vite
