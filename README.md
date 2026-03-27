@@ -40,7 +40,7 @@ The easiest way to run CogniCore locally is by using the provided batch files (D
 1.  **Prerequisite:** Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 2.  **Start:** Double-click the `start.bat` file.
     *   On the first run, you will be asked for your **Gemini API Key**.
-    *   The application will automatically install, start, and open in your default browser (`http://localhost:3000`).
+    *   The application will automatically install, start, and open in your default browser on the first free port starting at `3000`.
 3.  **Stop:** Run `stop.bat` to safely stop the application containers in the background.
 4.  **Reset:** Run `reset.bat` to completely remove the containers and images (e.g., for a clean reinstall).
 
@@ -50,7 +50,7 @@ If you prefer not to use Docker, you can start the project manually:
 
 1.  **Dependencies:** Run `npm install`.
 2.  **API Key:** Create a `.env` file in the root directory and add your key: `API_KEY=your_api_key_here`
-3.  **Start:** Run `npm run dev` and open `http://localhost:3000` in your browser.
+3.  **Start:** Run `npm run dev`. The dev server will use the first free port starting at `3000` and print the exact URL in the terminal.
 
 ---
 *This project was bootstrapped based on a detailed functional specification for a comprehensive personal assistant.*

@@ -3,3 +3,10 @@ node_modules/
 
 # Local migration/debug conversation archives (not required at runtime)
 migrated_prompt_history/
+
+# Local environment file (secrets)
+.env
+
+# Specify folder with local scripts/config
+.specify/
+

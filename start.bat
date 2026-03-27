@@ -23,13 +23,16 @@ if not exist ".env" (
 )
 
 echo [INFO] Starte CogniCore Container...
+set "HOST_PORT=3000"
+for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "$port=3000; while($true){ $listener=$null; try { $listener=[System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback,$port); $listener.Start(); break } catch { $port++ } finally { if ($listener) { $listener.Stop() } } }; Write-Output $port"`) do set "HOST_PORT=%%P"
+echo [INFO] Verwende Host-Port !HOST_PORT!
 docker-compose up -d
 
 echo [INFO] Warte auf den Start der Anwendung...
 timeout /t 5 /nobreak >nul
 
 echo [INFO] Oeffne CogniCore im Standardbrowser...
-start http://localhost:3000
+start "" http://localhost:!HOST_PORT!
 
 echo [ERFOLG] CogniCore laeuft im Hintergrund!
 pause
