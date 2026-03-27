@@ -1,9 +1,9 @@
 @echo off
 SETLOCAL EnableDelayedExpansion
 
-echo ==========================================
+echo ========================================
 echo CogniCore Personal Assistant - Start Setup
-echo ==========================================
+echo ========================================
 
 :: Pruefen ob Docker laeuft
 docker info >nul 2>&1
@@ -23,8 +23,8 @@ if not exist ".env" (
 )
 
 echo [INFO] Starte CogniCore Container...
-set "HOST_PORT=3000"
-for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "$port=3000; while($true){ $listener=$null; try { $listener=[System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback,$port); $listener.Start(); break } catch { $port++ } finally { if ($listener) { $listener.Stop() } } }; Write-Output $port"`) do set "HOST_PORT=%%P"
+set "HOST_PORT=58137"
+for /f "usebackq delims= %%P in (`powershell -NoProfile -Command "$port=58137; while($true){ $listener=$null; try { $listener=[System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, $port); $listener.Start(); $listener.Stop(); Write-Output $port; break } catch { $port++ } }"`)) do set "HOST_PORT=%%P"
 echo [INFO] Verwende Host-Port !HOST_PORT!
 docker-compose up -d
 
@@ -34,5 +34,6 @@ timeout /t 5 /nobreak >nul
 echo [INFO] Oeffne CogniCore im Standardbrowser...
 start "" http://localhost:!HOST_PORT!
 
-echo [ERFOLG] CogniCore laeuft im Hintergrund!
-pause
+echo [ERFOLG] CogniCore laeuft im Hintergrund
+Druecken Sie eine beliebige Taste . . .
+pause >nul
