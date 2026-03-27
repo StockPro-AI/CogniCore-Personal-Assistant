@@ -1,8 +1,11 @@
 import net from 'node:net';
 import { pathToFileURL } from 'node:url';
 
-export async function findFreePort(startPort = 3000, maxPort = 65535) {
-  for (let port = startPort; port <= maxPort; port += 1) {
+// CogniCore default port - deliberately uncommon to avoid conflicts
+const COGNICORE_DEFAULT_PORT = 58137;
+
+export async function findFreePort(startPort = COGNICORE_DEFAULT_PORT, maxPort = 65535) {
+  for (let port = startPort; port <= maxPort; port++) {
     const isFree = await new Promise((resolve) => {
       const server = net.createServer();
 
@@ -24,8 +27,8 @@ export async function findFreePort(startPort = 3000, maxPort = 65535) {
 const isCliEntryPoint = Boolean(process.argv[1]) && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isCliEntryPoint) {
-  const requestedPort = Number.parseInt(process.argv[2] ?? '3000', 10);
-  const startPort = Number.isNaN(requestedPort) ? 3000 : requestedPort;
+  const requestedPort = Number.parseInt(process.argv[2] ?? String(COGNICORE_DEFAULT_PORT), 10);
+  const startPort = Number.isNaN(requestedPort) ? COGNICORE_DEFAULT_PORT : requestedPort;
 
   findFreePort(startPort)
     .then((port) => {
