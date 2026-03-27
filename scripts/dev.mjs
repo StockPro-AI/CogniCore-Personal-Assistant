@@ -1,8 +1,10 @@
 import { spawn } from 'node:child_process';
 import { findFreePort } from './port-utils.mjs';
 
-const startPort = Number.parseInt(process.env.PORT ?? '3000', 10);
-const port = await findFreePort(Number.isNaN(startPort) ? 3000 : startPort);
+const COGNICORE_DEFAULT_PORT = 58137;
+
+const startPort = Number.parseInt(process.env.PORT ?? String(COGNICORE_DEFAULT_PORT), 10);
+const port = await findFreePort(Number.isNaN(startPort) ? COGNICORE_DEFAULT_PORT : startPort);
 
 const child = spawn(
   process.platform === 'win32' ? 'vite.cmd' : 'vite',
