@@ -54,3 +54,17 @@ Falls du Docker nicht nutzen möchtest, kannst du das Projekt auch manuell start
 
 ---
 *Dieses Projekt wurde basierend auf einer detaillierten funktionalen Spezifikation für einen umfassenden persönlichen Assistenten erstellt.*
+
+## Dateinamen-Validierung (Windows-kompatible Pfade)
+
+Damit keine Windows-inkompatiblen Pfade in `main` landen, enthält das Repository ein Validierungsskript:
+
+- Manuell ausführen: `npm run validate:filenames`
+- CI: läuft früh in `.github/workflows/ci.yml`, bevor Abhängigkeiten installiert und Build-Schritte ausgeführt werden.
+
+### Optionaler lokaler Pre-Commit-Hook
+
+Um ungültige Pfade schon vor dem Push zu stoppen:
+
+1. `npm run setup:precommit` ausführen
+2. Normal committen (der Hook führt `npm run validate:filenames` aus)
