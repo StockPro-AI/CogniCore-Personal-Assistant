@@ -5,7 +5,7 @@ services:
     build: .
     container_name: cognicore_app
     ports:
-      - "${HOST_PORT:-3000}:3000"
+      - "${HOST_PORT:-58137}:58137"
     env_file:
       - .env
     restart: unless-stopped
